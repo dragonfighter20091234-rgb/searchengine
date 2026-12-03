@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 6382)
-Total output lines: 211
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDownWideNarrow, ArrowRight, BookOpen, Check, ChevronDown, Clock3, Command, FilePlus2, Filter, Hash, Layers3, ListFilter, Moon, Search, Sparkles, Sun, Trash2, X } from "lucide-react";
 
@@ -129,7 +126,59 @@ export default function App() {
       }
       const params = new URLSearchParams({ q: cleaned }); if (nextCategory) params.set("category", nextCategory); if (nextYear) params.set("year", nextYear);
       const response = await fetch(`/api/search?${params}`); const data = await response.json();
-      if (!response.ok) throw new…1382 tokens truncated…HE RESEARCH DESK <span className="eyebrow-index">INDEX / 01</span></div><h1>Find the thread.<br /><em>Follow it somewhere.</em></h1><p className="intro-copy">Search your reading library with a little more signal and a lot less noise.</p></div><div className="index-stamp"><span>COLLECTION</span><strong>FIELDNOTES<br />LIBRARY</strong><i>{demoMode ? "PUBLIC BROWSER DEMO" : "PRIVATE · LOCAL"}</i></div></div>
+      if (!response.ok) throw new Error(data.detail ?? "Search could not be completed.");
+      setResult(data as ApiResponse); await refreshSidebar();
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Search could not be completed."); }
+    finally { setLoading(false); }
+  }
+
+  async function addDocument(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); const form = new FormData(event.currentTarget);
+    const payload = { title: String(form.get("title")), category: String(form.get("category")), url: String(form.get("url") || "") || null, content: String(form.get("content")) };
+    if (demoMode) {
+      const document: SearchResult = { id: Date.now(), title: payload.title, category: payload.category, url: payload.url, created_at: new Date().toISOString().slice(0, 10), score: 0, snippet: payload.content, matched_terms: [] };
+      const docs = [...demoDocuments, document]; setDemoDocuments(docs); localStorage.setItem("index01:documents", JSON.stringify(docs));
+      setDialog(false); setNotice("Document indexed and ready to search"); window.setTimeout(() => setNotice(""), 2600); await refreshSidebar(); return;
+    }
+    try {
+      const response = await fetch("/api/documents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await response.json(); if (!response.ok) throw new Error(data.detail ?? "This document could not be added.");
+      setDialog(false); setNotice("Document indexed and ready to search"); window.setTimeout(() => setNotice(""), 2600); await refreshSidebar();
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "This document could not be added."); }
+  }
+
+  async function removeDocument(id: number) {
+    if (demoMode) {
+      const docs = demoDocuments.filter((item) => item.id !== id); setDemoDocuments(docs); localStorage.setItem("index01:documents", JSON.stringify(docs));
+      await refreshSidebar(); if (query.trim()) await runSearch(); return;
+    }
+    try { const response = await fetch(`/api/documents/${id}`, { method: "DELETE" }); if (!response.ok) throw new Error("Document could not be removed."); await refreshSidebar(); if (query.trim()) await runSearch(); }
+    catch (caught) { setError(caught instanceof Error ? caught.message : "Document could not be removed."); }
+  }
+
+  async function clearHistory() {
+    if (demoMode) { localStorage.removeItem("index01:history"); setHistory([]); return; }
+    try { await fetch("/api/history", { method: "DELETE" }); setHistory([]); }
+    catch { setError("Search history could not be cleared."); }
+  }
+
+  function chooseSuggestion(value: string) { setQuery(value); setActiveSuggestion(-1); void runSearch(value); }
+
+  return <div className="app-frame" data-theme={dark ? "dark" : "light"}>
+    <aside className="sidebar">
+      <a className="brand" href="#top" aria-label="Index 01 home"><span className="brand-icon"><Layers3 size={18} /></span><span>index<span className="brand-slash">/</span><b>01</b></span></a>
+      <div className="workspace-chip"><span className="workspace-glyph"><BookOpen size={14} /></span><span><strong>Fieldnotes Library</strong><small>Personal index</small></span><ChevronDown size={14} /></div>
+      <div className="side-label">YOUR INDEX <span>{documentCount.toString().padStart(2, "0")}</span></div>
+      <nav className="side-nav" aria-label="Library sections"><button className="side-nav-item is-current" onClick={() => { setResult(null); setQuery(""); }}><Search size={16} />Search library</button><button className={`side-nav-item ${manage ? "is-current" : ""}`} onClick={() => setManage(!manage)}><Layers3 size={16} />Manage index<span className="side-nav-count">{documentCount}</span></button></nav>
+      <div className="side-label history-label">RECENT SEARCHES<button onClick={clearHistory} disabled={!history.length} aria-label="Clear search history" title="Clear search history"><Trash2 size={13} /></button></div>
+      <div className="history-list">{history.length ? history.slice(0, 6).map((item) => <button key={item.query} className="history-item" onClick={() => { setQuery(item.query); void runSearch(item.query); }}><Clock3 size={13} /><span>{item.query}</span></button>) : <p className="history-empty">Your recent searches will show up here.</p>}</div>
+      <div className="sidebar-bottom"><div className="engine-card"><span className="engine-icon"><Hash size={15} /></span><div><strong>BM25 engine</strong><small>Keyword relevance · v1.0</small></div><span className="engine-dot" /></div><div className="sidebar-person"><div className="avatar">AS</div><span><strong>Aadithyan S</strong><small>{demoMode ? "Browser demo" : "Local workspace"}</small></span><button aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} onClick={() => setDark(!dark)}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button></div></div>
+    </aside>
+
+    <main className="main-content" id="top">
+      <header className="topbar"><div className="breadcrumb">WORKSPACE <span>/</span> <strong>Search</strong></div><div className="topbar-actions"><span className="collection-status"><i /> {documentCount} documents indexed</span><button className="top-icon-button" aria-label="Toggle color theme" onClick={() => setDark(!dark)}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button><div className="top-avatar">AS</div></div></header>
+      <div className="content-wrap">
+        <div className="intro-row"><div><div className="eyebrow"><span className="eyebrow-rule" /> THE RESEARCH DESK <span className="eyebrow-index">INDEX / 01</span></div><h1>Find the thread.<br /><em>Follow it somewhere.</em></h1><p className="intro-copy">Search your reading library with a little more signal and a lot less noise.</p></div><div className="index-stamp"><span>COLLECTION</span><strong>FIELDNOTES<br />LIBRARY</strong><i>{demoMode ? "PUBLIC BROWSER DEMO" : "PRIVATE · LOCAL"}</i></div></div>
 
         <form className="search-card" onSubmit={(event) => { event.preventDefault(); void runSearch(); }}>
           <div className="search-input-row"><Search size={20} className="search-symbol" /><label className="visually-hidden" htmlFor="search-query">Search your documents</label><input ref={inputRef} id="search-query" value={query} onChange={(event) => setQuery(event.target.value)} onFocus={() => setShowSuggestions(true)} onBlur={() => window.setTimeout(() => setShowSuggestions(false), 160)} onKeyDown={(event) => { if (event.key === "ArrowDown" && suggestions.length) { event.preventDefault(); setActiveSuggestion((value) => (value + 1) % suggestions.length); } if (event.key === "ArrowUp" && suggestions.length) { event.preventDefault(); setActiveSuggestion((value) => (value - 1 + suggestions.length) % suggestions.length); } if (event.key === "Enter" && activeSuggestion >= 0) { event.preventDefault(); chooseSuggestion(suggestions[activeSuggestion]); } }} placeholder="Try a topic, phrase, or idea…" autoComplete="off" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded={showSuggestions && suggestions.length > 0} /><kbd><Command size={11} /> K</kbd><button className="search-submit" type="submit" disabled={loading}>{loading ? <span className="spinner" /> : <><span>Search</span><ArrowRight size={16} /></>}</button></div>
