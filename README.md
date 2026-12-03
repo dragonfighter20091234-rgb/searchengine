@@ -100,4 +100,3 @@ Issues and pull requests are welcome. For a change, describe the user-facing beh
 ## License
 
 MIT. See [LICENSE](LICENSE).
-

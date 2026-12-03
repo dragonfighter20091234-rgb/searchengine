@@ -1,0 +1,25 @@
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class SeedDocument:
+    title: str
+    category: str
+    content: str
+    url: str
+
+
+SEED_DOCUMENTS = [
+    SeedDocument("Designing for calm interfaces", "Design", "A calm interface uses hierarchy, spacing, and deliberate color to help people focus. Start with the primary task, reduce competing decoration, and give controls clear labels. Good visual design lowers the effort required to understand a page without hiding important choices.", "https://fieldnotes.example/design/calm-interfaces"),
+    SeedDocument("A practical guide to information retrieval", "Research", "Information retrieval helps people find relevant material in a collection. A search system parses a query, matches terms against indexed documents, scores candidates, and presents useful snippets. Tokenization, inverted indexes, and relevance ranking form the foundation of a small search engine.", "https://fieldnotes.example/research/information-retrieval"),
+    SeedDocument("Building a reliable document index", "Engineering", "An inverted index maps each normalized term to the documents that contain it. Indexing stores term frequency and document length so a ranking function can estimate relevance. A consistent tokenizer is essential: the same rules must be applied to both document text and user queries.", "https://fieldnotes.example/engineering/document-index"),
+    SeedDocument("Understanding BM25 relevance scoring", "Research", "BM25 ranks documents using term frequency, inverse document frequency, and a document length normalization factor. Rare query terms usually provide stronger evidence than common terms. Parameters k1 and b control term saturation and length normalization, making BM25 a strong baseline for keyword search ranking.", "https://fieldnotes.example/research/bm25"),
+    SeedDocument("Search suggestions that feel helpful", "Product", "Suggestions should reduce typing while preserving user intent. Prefix matching can surface indexed terms, while recent queries can help people resume an exploration. Keep suggestions short, keyboard accessible, and easy to dismiss. Avoid making a suggestion look like a result before it is selected.", "https://fieldnotes.example/product/search-suggestions"),
+    SeedDocument("Creating useful search filters", "Product", "Filters narrow a result set by meaningful properties such as category, publication year, or author. Make active filters visible and easy to clear. Result counts should update with the filter selection so people can see the effect before changing the query.", "https://fieldnotes.example/product/search-filters"),
+    SeedDocument("Accessible search patterns", "Design", "Accessible search has a visible label, a keyboard operable suggestions list, a clear submit control, and announced loading and result states. Focus should remain predictable when results refresh. Color must not be the only signal for relevance, category, or selection.", "https://fieldnotes.example/design/accessible-search"),
+    SeedDocument("Measuring result quality", "Research", "Search quality is more than a fast response. Evaluate whether relevant documents appear near the top and whether snippets explain why a result matched. Precision at k and recall provide useful evaluation measures when a judged query set exists. Never invent benchmark scores for an untested collection.", "https://fieldnotes.example/research/result-quality"),
+    SeedDocument("A field guide to user research", "Research", "User research turns open questions into evidence about goals, workflows, and constraints. Interviews are useful for understanding context, while usability sessions reveal where an interface becomes confusing. Recruit representative participants and separate observed behavior from interpretation.", "https://fieldnotes.example/research/user-research"),
+    SeedDocument("Shipping dependable APIs", "Engineering", "A dependable API validates incoming data, returns clear error responses, and uses stable resource names. Tests should cover both successful requests and invalid input. Database writes belong behind a small data access layer so behavior can be checked with isolated temporary databases.", "https://fieldnotes.example/engineering/dependable-apis"),
+    SeedDocument("A better empty state", "Design", "An empty state should explain why a list has no items and offer a next action. For search, distinguish a blank query from a query with no matches. A useful empty state can suggest changing filters, spelling, or search terms without pretending to know the user's goal.", "https://fieldnotes.example/design/empty-states"),
+    SeedDocument("Keeping a research library organized", "Product", "A research library benefits from categories, descriptive titles, stable source links, and a short summary of each document. Search and filters complement browsing instead of replacing it. Search history can help people revisit recent work, and a clear control should remove it when they choose.", "https://fieldnotes.example/product/research-library"),
+]
