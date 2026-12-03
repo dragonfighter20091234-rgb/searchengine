@@ -41,6 +41,10 @@ Open <http://localhost:5173>. The Vite development server proxies `/api` request
 
 The API documentation is available at <http://localhost:8000/docs>.
 
+## Hosted browser demo
+
+The public static demo at <https://searchengine.netlify.app> (when deployed) runs a small BM25-style sample index entirely in your browser. You can search, filter, add notes, and remove notes; demo data and search history stay in that browser's local storage. The FastAPI + SQLite implementation remains the full local application described above.
+
 ## Architecture
 
 ```text
